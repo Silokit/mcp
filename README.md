@@ -40,3 +40,21 @@ $response = $server->handle(new McpRequest($method, $headers, $body, $siloContex
 ```
 
 symfony-bundle mounts it at one endpoint.
+
+## Not yet
+
+- **Resources, prompts and completion:** only tools are served (`server/discover` names `tools` alone).
+- **Streams and notifications:** every answer is one JSON response. There is no SSE stream, so no progress or
+  `notifications/tools/list_changed`; `tools/list` sends `ttlMs` instead.
+- **Pagination:** `tools/list` returns every tool in one page, with no `nextCursor`.
+- **Other revisions:** only the pinned 2026-07-28. Another revision changes the pin in contracts first (MC3).
+- **A release:** 0.1.0-dev is used through a path or VCS repository (symfony-bundle's `composer.local.json`).
+
+## Tests
+
+```bash
+COMPOSER=composer.local.json composer install
+vendor/bin/phpunit --testsuite unit,conformance   # conformance reads contracts at the locked ref from .contracts/, or SILOKIT_CONTRACTS_DIR
+```
+
+The runtime touches no database. The bundle's `McpEndpointTest` covers it mounted, with agent tokens.
