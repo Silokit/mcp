@@ -37,7 +37,7 @@ final class McpServerTest extends TestCase
     public array $calls = [];
     /** @var list<string> */
     public array $audited = [];
-    public ?SiloKitException $refuse = null;
+    public SiloKitException|\SiloKit\Mcp\ToolRefused|\RuntimeException|null $refuse = null;
 
     private static function scopes(): array
     {
@@ -194,6 +194,19 @@ final class McpServerTest extends TestCase
 
         [, $short] = $this->post('tools/call', ['name' => 'order_food', 'arguments' => ['request_id' => 'short', 'items' => ['kota']]], self::agent());
         self::assertSame('VALIDATION_FAILED', $short['result']['structuredContent']['error']['code'], 'a request_id is an idempotency key');
+
+        $this->refuse = new \SiloKit\Mcp\ToolRefused('LIMIT_REACHED', 'That is over the person\'s daily limit for food.');
+        [$status, $limit] = $this->post('tools/call', $args, self::agent());
+        self::assertSame([200, true, 'LIMIT_REACHED', 'That is over the person\'s daily limit for food.'], [$status, $limit['result']['isError'],
+            $limit['result']['structuredContent']['error']['code'], $limit['result']['structuredContent']['error']['message']], 'the application\'s own reason');
+        self::assertStringStartsWith('CREATE:order:failed:LIMIT_REACHED', (string) end($this->audited));
+
+        $this->refuse = new \RuntimeException('SQLSTATE[42P01] at /srv/app/src/Secret.php:12');
+        [, $crash] = $this->post('tools/call', $args, self::agent());
+        self::assertSame(['INTERNAL_ERROR', 'Something went wrong. Try again later.'], [$crash['result']['structuredContent']['error']['code'],
+            $crash['result']['structuredContent']['error']['message']], 'anything else: never a trace');
+        $this->expectException(\InvalidArgumentException::class);
+        new \SiloKit\Mcp\ToolRefused('limit reached', 'x');
     }
 
     public function testToolsThatCouldNeverBeCalledSafelyAreRefusedAtRegistration(): void

@@ -29,7 +29,9 @@ At registration, `McpServer` refuses (rule `mcp.tool-registration`):
 - **Arguments** are checked against the input schema before the handler runs.
 - **Write tools** take a required `request_id`, which the handler receives as an `IdempotencyKey` and passes to the service.
 - **Audit:** every call made with a context is recorded with the tool and its arguments (Core's audit redacts never-log fields).
-- **Errors:** a SiloKit error becomes a tool result with `isError`, its code and its message, never a trace.
+- **Errors:** a SiloKit error becomes a tool result with `isError`, its code and its message, never a trace. A tool
+  that refuses for a reason of the application's own (a spending limit, an unknown vendor) throws `ToolRefused` with an
+  UPPER_SNAKE_CASE code, and that code and message reach the agent the same way. Anything else is `INTERNAL_ERROR`.
 
 ## Use
 

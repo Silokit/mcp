@@ -144,6 +144,10 @@ final class McpServer
                 ? AuditResult::Denied : AuditResult::Failed, $e->errorCode->value);
 
             return $this->toolError($id, $e->errorCode->value, $e->getMessage());
+        } catch (ToolRefused $e) {
+            $this->record($context, $tool->action, $tool->resourceType, $name, $arguments, AuditResult::Failed, $e->refusal);
+
+            return $this->toolError($id, $e->refusal, $e->getMessage());
         } catch (\Throwable) {
             $this->record($context, $tool->action, $tool->resourceType, $name, $arguments, AuditResult::Failed, ErrorCode::InternalError->value);
 
