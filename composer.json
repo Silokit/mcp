@@ -1,0 +1,47 @@
+{
+    "name": "silokit/mcp",
+    "description": "SiloKit MCP (D73 MC1–MC6): an MCP server runtime (Streamable HTTP, revision 2026-07-28, tools only) whose tools are the application's handlers, authorized by an agent's delegation, audited, with write tools idempotent on request_id.",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": [
+        "silokit",
+        "mcp",
+        "agents"
+    ],
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/Silokit/module-core-contracts"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.2",
+        "silokit/module-core-contracts": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "SiloKit\\Mcp\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SiloKit\\Mcp\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
